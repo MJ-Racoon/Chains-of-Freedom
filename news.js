@@ -249,7 +249,7 @@ const newsPosts = [
     titleEN: "I'm going on a brief Hiatus",
     date: "08/11/2026",
 
-    status: "active",
+    status: "archieved",
 
     notify: false,
 
@@ -427,7 +427,7 @@ const newsPosts = [
 
     status: "active",
 
-    notify: true,
+    notify: false,
 
     contentDE: `
       <div class="news-content">
