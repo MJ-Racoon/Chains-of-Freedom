@@ -251,7 +251,7 @@ const newsPosts = [
 
     status: "active",
 
-    notify: true,
+    notify: false,
 
     contentDE: `
       <div class="news-content">
@@ -776,14 +776,121 @@ notification.innerHTML = `
 
 
 // =====================================
-// ⏸️ COMIC HIATUS / PAUSE
+// ⏸️ COMIC RELEASE SETTINGS
 // =====================================
 
-// Hier kannst du die Pause einstellen:
-const HIATUS_INFO = {
-  enabled: true,          // true = anzeigen | false = verstecken
-  endDate: "2026-12-06"    // Format: YYYY-MM-DD
+const RELEASE_INFO = {
+  hiatus: false,                  // true = Pause | false = regulärer Release
+  hiatusEndDate: "2026-12-01",     // Ende der Pause
+
+  firstRelease: "2026-11-22",     // Erster Release-Sonntag
+  intervalDays: 14                 // Alle 14 Tage
 };
+
+
+// =====================================
+// 📅 RELEASE COUNTDOWN
+// =====================================
+
+(function showReleaseBanner() {
+
+  function createBanner() {
+    const banner = document.getElementById("hiatus-banner");
+
+    if (!banner) return;
+
+    const isGerman = window.location.pathname.includes("DE");
+
+    // Pause hat Vorrang
+    if (RELEASE_INFO.hiatus) {
+      const date = new Date(RELEASE_INFO.hiatusEndDate + "T00:00:00");
+
+      const formattedDate = date.toLocaleDateString(
+        isGerman ? "de-DE" : "en-GB",
+        {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        }
+      );
+
+      banner.textContent = isGerman
+        ? `Der Comic macht derzeit eine Pause bis zum ${formattedDate}.`
+        : `The comic is currently on hiatus until ${formattedDate}.`;
+
+    } else {
+
+      // Heutiges Datum ohne Uhrzeit
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Ersten Release-Termin ermitteln
+      const firstRelease = new Date(
+        RELEASE_INFO.firstRelease + "T00:00:00"
+      );
+
+      const millisecondsPerDay = 1000 * 60 * 60 * 24;
+
+      const daysSinceFirstRelease = Math.floor(
+        (today - firstRelease) / millisecondsPerDay
+      );
+
+      // Nächsten Release berechnen
+      let daysUntilNext = 0;
+
+      if (daysSinceFirstRelease < 0) {
+        daysUntilNext = Math.ceil(
+          (firstRelease - today) / millisecondsPerDay
+        );
+      } else {
+        const passedIntervals = Math.floor(
+          daysSinceFirstRelease / RELEASE_INFO.intervalDays
+        );
+
+        const nextRelease = new Date(firstRelease);
+
+        nextRelease.setDate(
+          nextRelease.getDate() +
+          (passedIntervals + 1) * RELEASE_INFO.intervalDays
+        );
+
+        daysUntilNext = Math.ceil(
+          (nextRelease - today) / millisecondsPerDay
+        );
+
+        // Heute ist Release-Tag
+        if (daysSinceFirstRelease % RELEASE_INFO.intervalDays === 0) {
+          daysUntilNext = 0;
+        }
+      }
+
+      if (daysUntilNext === 0) {
+        banner.textContent = isGerman
+          ? "Neue Episode erscheint heute!"
+          : "New episode today!";
+
+      } else if (daysUntilNext === 1) {
+        banner.textContent = isGerman
+          ? "Neue Episode morgen!"
+          : "Next episode tomorrow!";
+
+      } else {
+        banner.textContent = isGerman
+          ? `Neue Episode in ${daysUntilNext} Tagen!`
+          : `Next episode in ${daysUntilNext} days!`;
+      }
+    }
+
+    banner.style.display = "block";
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", createBanner);
+  } else {
+    createBanner();
+  }
+
+})();
 
 
 // =====================================

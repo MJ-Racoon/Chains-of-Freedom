@@ -8,7 +8,7 @@ console.log("comic-data.js loaded");
 const COMIC_INFO = {
 
   latestChapter: 3,
-  latestEpisode: 16,
+  latestEpisode: 17,
 
   latestArc: 1
 
@@ -87,11 +87,12 @@ const CHAPTERS = {
   previous: 2,
   next: 3,
 
-  latestEpisode: 16,
+  latestEpisode: 17,
 
     episodes: [
       { number: 15, startPage: 1, endPage: 6 },
       { number: 16, startPage: 7, endPage: 13 },
+      { number: 17, startPage: 14, endPage: 20 },
     ]
   },
 
